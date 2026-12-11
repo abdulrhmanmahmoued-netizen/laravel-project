@@ -23,10 +23,10 @@ use App\Http\Controllers\CategoryController;
 Route::get('/', [HomeController::class, 'index'])->name('user.home');
 
 Route::get('/login',[AuthController::class,'login'])->name('auth.login');
-Route::post('/login',[AuthController::class,'validateUser'])->name('auth.validateUser');
+Route::post('/login',[AuthController::class,'validateUser'])->middleware('throttle:5,1')->name('auth.validateUser');
 
 Route::get('/register',[AuthController::class,'register'])->name('auth.register');
-Route::post('/register',[AuthController::class,'store'])->name('auth.store');
+Route::post('/register',[AuthController::class,'store'])->middleware('throttle:10,1')->name('auth.store');
 
 Route::post('/', [AuthController::class,'logout'])->name('auth.logout');
 
