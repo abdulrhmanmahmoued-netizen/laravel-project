@@ -16,16 +16,13 @@ class isAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if(Auth::id()){
-            if(Auth::user()->role === 'admin')
-            {
-                return $next($request);
-            }else{
-                abort(401);
-            }
+        if (! Auth::check()) {
+            return redirect()->route('auth.login');
         }
-        else{
-            return redirect()->back();
-        }
+
+        // Logged-in but not an administrator: 403 Forbidden (401 means "not authenticated").
+        abort_unless(Auth::user()->role === 'admin', 403);
+
+        return $next($request);
     }
 }

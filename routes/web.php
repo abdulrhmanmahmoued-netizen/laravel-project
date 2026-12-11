@@ -39,7 +39,8 @@ Route::post('/dashboard/categories', [CategoryController::class,'store'])->middl
 Route::delete('/dashboard/categories/{category}', [CategoryController::class,'destroy'])->middleware('isAdmin')->name('admin.categories.destroy');
 Route::put('/dashboard/categories/{category}', [CategoryController::class,'update'])->middleware('isAdmin')->name('admin.categories.update');
 
-Route::resource('products', ProductController::class);
+// Product management is for administrators only.
+Route::resource('products', ProductController::class)->middleware('isAdmin');
 
 Route::resource('shops', ShopController::class);
 
