@@ -2,85 +2,66 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
+use App\Services\ImageStorage;
 
 class CategoryController extends Controller
 {
-    public function index(){
+    private const IMAGE_FOLDER = 'category_images';
+
+    public function __construct(private ImageStorage $images)
+    {
+    }
+
+    public function index()
+    {
         $categories = Category::all();
+
         return view('admin.categories.index', compact('categories'));
     }
 
-    public function create(){
+    public function create()
+    {
         return view('admin.categories.create');
     }
 
-    public function edit($id){
-        $category = Category::find($id);
+    public function edit(Category $category)
+    {
         return view('admin.categories.edit', compact('category'));
     }
 
-    public function store(Request $request) {
-        $request->validate([
-            'category_name' => 'required|min:5|max:20',
-            'category_image' => 'sometimes|mimes:jpg, jpeg, png, webp'
-        ]);
-
-        if ($request->hasFile('category_image')) {
-            $image_extension = $request->category_image->extension();
-            $image_name = time() . '.' . $image_extension;
-            Storage::put("/public/category_images/$image_name", file_get_contents($request->category_image));
-        } else {
-            $image_name = 'Default_image.jpg';
-        }
-
+    public function store(CategoryRequest $request)
+    {
         Category::create([
-            'category_name' => $request -> category_name,
-            'category_image' => $image_name
+            'category_name' => $request->category_name,
+            'category_image' => $this->images->store($request->file('category_image'), self::IMAGE_FOLDER),
         ]);
 
         return redirect()->route('admin.categories.index');
     }
 
-    public function destroy(string $id){
-        $category = Category::find($id);
-
-        if ($category) {
-            if ($category->category_image && Storage::exists("public/category_images/{$category->category_image}")) {
-                Storage::delete("public/category_images/{$category->category_image}");
-            }
-            $category->delete();
-        }
-        return redirect()->route('admin.categories.index');
-    }
-
-    public function update(Request $request, $id){
-        $request->validate([
-            'category_name' => 'required|string|min:2|max:25',
-            'category_image' => 'sometimes|mimes:jpg, jpeg, png, webp'
-        ]);
-
-        $category = Category::find($id);
-
-        $image_name = $category->category_image;
+    public function update(CategoryRequest $request, Category $category)
+    {
+        $image = $category->category_image;
 
         if ($request->hasFile('category_image')) {
-            $image_extension = $request->category_image->extension();
-            $image_name = time() . '.' . $image_extension;
-
-            if (Storage::exists("/public/category_images/$category->category_image") && $category->category_image !== 'default_image.jpg') {
-                Storage::delete("/public/category_images/$category->category_image");
-            }
-
-            Storage::put("/public/category_images/$image_name", file_get_contents($request->category_image));
+            $this->images->delete($category->category_image, self::IMAGE_FOLDER);
+            $image = $this->images->store($request->file('category_image'), self::IMAGE_FOLDER);
         }
 
-        Category::whereId($id)->update([
-            'category_name' => $request -> category_name,
-            'category_image' => $image_name,
-    ]);
+        $category->update([
+            'category_name' => $request->category_name,
+            'category_image' => $image,
+        ]);
+
+        return redirect()->route('admin.categories.index');
+    }
+
+    public function destroy(Category $category)
+    {
+        $this->images->delete($category->category_image, self::IMAGE_FOLDER);
+        $category->delete();
 
         return redirect()->route('admin.categories.index');
     }
