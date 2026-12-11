@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\EditController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\AdminController;
@@ -42,7 +41,7 @@ Route::put('/dashboard/categories/{category}', [CategoryController::class,'updat
 // Product management is for administrators only.
 Route::resource('products', ProductController::class)->middleware('isAdmin');
 
-Route::resource('shops', ShopController::class);
+Route::resource('shops', ShopController::class)->only(['index', 'show']);
 
 Route::get('/Categories', [ShopController::class, 'viewCategories'])->name('categories.index');
 Route::get('/Categories/{category}/products', [ShopController::class, 'viewProductsByCategory'])->name('categories.products');

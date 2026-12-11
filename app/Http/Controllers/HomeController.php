@@ -13,21 +13,22 @@ class HomeController extends Controller
     }
 
     public function searchWithProductsName(Request $request) {
-        $search = $request->input('search', '');
+        $search = trim((string) $request->input('search', ''));
 
-        if ($search) {
-            $products = Product::where('product_name', 'like', "%$search%")->paginate(5);
-        } else {
-            $products = Product::paginate(3);
+        $query = Product::with('category');
+
+        if ($search !== '') {
+            // Escape LIKE wildcards so "%" and "_" are searched literally ("!" is a portable ESCAPE char).
+            $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
+            $query->whereRaw("product_name LIKE ? ESCAPE '!'", ["%{$like}%"]);
         }
 
-        if (Auth::check()) {
-            if (Auth::user()->role === 'admin') {
-                return view('admin.products.index', compact('products'));
-            }
+        $products = $query->paginate($search !== '' ? 5 : 3)->withQueryString();
+
+        if (Auth::check() && Auth::user()->role === 'admin') {
+            return view('admin.products.index', compact('products'));
         }
+
         return view('user.shops.index', compact('products'));
     }
 }
-
-

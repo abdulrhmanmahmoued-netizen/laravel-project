@@ -2,78 +2,39 @@
 
 namespace App\Http\Controllers;
 
-use id;
-use App\Models\Product;
 use App\Models\Category;
-use Illuminate\Http\Request;
+use App\Models\Product;
 
+/** Public, read-only storefront (the create/update/delete stubs of the resource were empty and are no longer routed). */
 class ShopController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index() {
-        $products = Product::paginate(3);
+    public function index()
+    {
+        $products = Product::with('category')->paginate(3);
+
         return view('user.shops.index', compact('products'));
     }
 
-    public function viewCategories() {
-        $categories = Category::All();
-        return view('user.categories.index', compact('categories'));
-    }
-
-    public function viewProductsByCategory(string $id) {
-        $products = Category::find($id)->products()->paginate(5);
-        return view('user.shops.index', compact('products'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function show(Product $shop)
     {
-        //
-    }
+        $product = $shop->load('category');
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        $product = Product::find($id);
         return view('user.shops.show', compact('product'));
     }
 
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function viewCategories()
     {
-        //
+        $categories = Category::allCached();
+
+        return view('user.categories.index', compact('categories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function viewProductsByCategory(Category $category)
     {
-        //
-    }
+        $products = $category->products()->paginate(5);
+        // The category is already loaded: reuse it instead of one query per product.
+        $products->getCollection()->each->setRelation('category', $category);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return view('user.shops.index', compact('products'));
     }
 }
