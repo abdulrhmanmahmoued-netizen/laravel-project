@@ -14,9 +14,12 @@ class DatabaseSeeder extends Seeder
     {
         fake()->seed(42);
 
-        \App\Models\User::factory()->create([
+        // forceCreate: `role` is intentionally not mass-assignable, and the users table has no
+        // remember_token column, so the default UserFactory cannot be used here.
+        \App\Models\User::forceCreate([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
+            'password' => 'password',
             'role' => 'admin',
         ]);
 
