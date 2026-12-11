@@ -44,8 +44,8 @@ class AuthController extends Controller
     public function store(Request $request){
         $request->validate([
             'username' => 'required|min:5|max:30',
-            'email'=> 'required|email',
-            'password'=> 'required|min:8'
+            'email'=> 'required|email|max:255|unique:users,email',
+            'password'=> 'required|min:8|max:255'
         ]);
 
         User::create([
