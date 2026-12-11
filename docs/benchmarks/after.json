@@ -1,0 +1,62 @@
+{
+    "label": "after",
+    "runs": 20,
+    "php": "8.3.6",
+    "products": 1000,
+    "results": {
+        "/shops": {
+            "status": 200,
+            "queries": 3,
+            "median_ms": 2.03,
+            "peak_mem_mb": 0.15
+        },
+        "/shops?page=7": {
+            "status": 200,
+            "queries": 3,
+            "median_ms": 2.03,
+            "peak_mem_mb": 0.15
+        },
+        "/shops/1": {
+            "status": 200,
+            "queries": 2,
+            "median_ms": 1.56,
+            "peak_mem_mb": 0.13
+        },
+        "/Search?search=a": {
+            "status": 200,
+            "queries": 3,
+            "median_ms": 2.35,
+            "peak_mem_mb": 0.16
+        },
+        "/Categories": {
+            "status": 200,
+            "queries": 0,
+            "median_ms": 1.72,
+            "peak_mem_mb": 0.25
+        },
+        "/Categories/1/products": {
+            "status": 200,
+            "queries": 3,
+            "median_ms": 2.21,
+            "peak_mem_mb": 0.15
+        },
+        "/products": {
+            "status": 200,
+            "queries": 3,
+            "median_ms": 2.11,
+            "peak_mem_mb": 0.15
+        },
+        "/products/create": {
+            "status": 200,
+            "queries": 1,
+            "median_ms": 1.6,
+            "peak_mem_mb": 0.15
+        },
+        "/dashboard/categories": {
+            "status": 200,
+            "queries": 1,
+            "median_ms": 2.21,
+            "peak_mem_mb": 0.16
+        }
+    }
+}
