@@ -1,0 +1,12 @@
+select * from products where category_id = 3 limit 5
+   => SCAN products
+select * from products where product_name like "%a%" limit 5
+   => SCAN products
+select * from categories where id in (1,2,3)
+   => SEARCH categories USING INTEGER PRIMARY KEY (rowid=?)
+select count(*) from products
+   => SCAN products
+WITH INDEX:
+   => SEARCH products USING INDEX tmp_cat (category_id=?)
+no index: 0.0197 ms/query
+with index: 0.0165 ms/query
